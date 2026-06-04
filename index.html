@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aayushtronics | Embedded Systems & IoT</title>
+    <meta name="description" content="Portfolio of Aayush Bhatti, an Embedded Systems and IoT Developer based in India specializing in hardware integration and responsive web platforms.">
+    <meta name="keywords" content="Embedded Systems, IoT, Arduino, ESP32, Python, Developer, Hardware, Aayushtronics, Gurugram, Portfolio">
+    <meta name="author" content="Aayush Bhatti">
+    <meta name="theme-color" content="#00f3ff">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                fontFamily: {
+                    sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    display: ['"Orbitron"', 'sans-serif'],
+                },
+                extend: {
+                    colors: {
+                        primary: '#00f3ff', 
+                        secondary: '#bc13fe', 
+                        dark: '#050505',
+                        surface: '#0a0a0a',
+                        whatsapp: '#25D366',
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px theme("colors.primary"), 0 0 20px theme("colors.primary")',
+                    },
+                    animation: {
+                        'marquee': 'marquee 30s linear infinite',
+                        'spin-slow': 'spin 15s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { margin: 0; padding: 0; }
+        .magnetic-btn { transition: all 0.3s ease; }
+        .hero-image-glow { box-shadow: 0 0 25px rgba(0, 243, 255, 0.4); border-color: #00f3ff; }
+        .bento-card { border: 1px solid rgba(0, 243, 255, 0.15); transition: border-color 0.3s, box-shadow 0.3s; }
+        .bento-card:hover { border-color: #00f3ff; box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); }
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-dark dark:text-slate-200 transition-colors duration-500 selection:bg-primary selection:text-dark overflow-x-hidden">
+
+    <div id="preloader" class="fixed inset-0 z-[9999] bg-slate-50 dark:bg-dark flex items-center justify-center transition-opacity duration-500">
+        <div class="flex flex-col items-center gap-4">
+            <div class="relative w-16 h-16">
+                <div class="absolute inset-0 border-4 border-slate-200 dark:border-primary/20 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-primary rounded-full border-t-transparent animate-spin shadow-neon"></div>
+            </div>
+            <span class="text-sm font-display font-bold tracking-widest uppercase animate-pulse text-primary">Booting...</span>
+        </div>
+    </div>
+
+    <div class="fixed inset-0 z-0 bg-grid-pattern pointer-events-none opacity-20"></div>
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-primary/20 rounded-full blur-[120px] pointer-events-none opacity-30 dark:opacity-20 z-0"></div>
+
+    <header class="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 pt-6">
+        <nav class="bg-white/70 dark:bg-surface/80 backdrop-blur-xl border border-slate-200 dark:border-primary/30 rounded-full px-6 py-3 flex items-center gap-8 shadow-sm transition-all duration-300 w-full max-w-4xl justify-between md:justify-start">
+            
+            <a href="#" class="text-xl font-bold font-display tracking-widest text-slate-900 dark:text-white relative z-20">
+                AAYUSHTRONICS<span class="text-primary animate-pulse">_</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium ml-auto relative z-20">
+                <a href="#home" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors">Home</a>
+                <a href="#about" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors">About</a>
+                <a href="#work" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors">Projects</a>
+                <a href="#contact" class="px-5 py-2 bg-slate-900 dark:bg-primary text-white dark:text-dark rounded-full font-bold text-xs hover:scale-105 transition-transform shadow-neon">Initialize</a>
+            </div>
+
+            <div class="flex items-center gap-3 md:ml-4 border-l border-slate-200 dark:border-primary/30 pl-4 md:pl-6 relative z-20">
+                <button id="theme-toggle" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-primary/20 transition-colors">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="mobile-menu-btn" class="md:hidden text-slate-900 dark:text-primary p-1">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-white/95 dark:bg-dark/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 opacity-0 pointer-events-none transition-all duration-300">
+        <a href="#home" class="text-3xl font-display font-bold mobile-link hover:text-primary">Home</a>
+        <a href="#about" class="text-3xl font-display font-bold mobile-link hover:text-primary">About</a>
+        <a href="#work" class="text-3xl font-display font-bold mobile-link hover:text-primary">Projects</a>
+        <a href="#contact" class="text-3xl font-display font-bold mobile-link hover:text-primary">Contact</a>
+        <button id="close-menu" class="absolute top-8 right-8 text-slate-500 hover:text-primary">
+            <i class="fas fa-times text-2xl"></i>
+        </button>
+    </div>
+
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <div class="container mx-auto px-6 relative z-10 max-w-6xl">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/60 dark:bg-surface/50 border border-slate-200 dark:border-primary/30 backdrop-blur-sm mb-6 shadow-[0_0_10px_rgba(0,243,255,0.2)]">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                        </span>
+                        <span class="text-[10px] font-display font-bold uppercase tracking-widest text-slate-500 dark:text-primary">System Online - 2026</span>
+                    </div>
+
+                    <h1 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold leading-tight tracking-tight mb-6 text-slate-900 dark:text-white uppercase">
+                        <span class="block">Embedded</span>
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-500 to-secondary">Systems & IoT</span>
+                        <span class="block">Made Easy</span>
+                    </h1>
+
+                    <p class="text-lg text-slate-600 dark:text-slate-400 max-w-md mx-auto lg:mx-0 mb-10 leading-relaxed font-mono text-sm">
+                        Transforming complex logic into high-performance <span class="text-primary font-semibold">flat-design aesthetics</span> and seamless interactive hardware solutions.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#work" class="px-8 py-3.5 bg-slate-900 dark:bg-primary text-white dark:text-dark rounded-full font-bold shadow-neon font-display tracking-wide text-center">
+                            VIEW ARCHIVES
+                        </a>
+                    </div>
+                </div>
+
+                <div class="relative h-[400px] md:h-[600px] flex items-center justify-center order-1 lg:order-2">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-full blur-3xl animate-pulse-slow"></div>
+                    <div class="absolute w-64 h-64 md:w-96 md:h-96 border border-slate-200 dark:border-primary/40 rounded-full animate-spin-slow"></div>
+                    <div class="hero-profile-img hero-image-glow relative w-56 h-56 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-white dark:border-primary shadow-neon z-10">
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Tech" class="w-full h-full object-cover filter dark:brightness-110 dark:contrast-125">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 bg-white/50 dark:bg-surface/50 border-y border-slate-200 dark:border-primary/10 backdrop-blur-md relative z-10">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <h2 class="font-display text-4xl font-bold text-slate-900 dark:text-white mb-12">System Diagnostics <span class="text-primary animate-pulse">_</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-6 h-auto md:h-[500px]">
+                
+                <div class="bento-card col-span-1 md:col-span-2 bg-slate-100 dark:bg-dark rounded-3xl p-8 flex flex-col justify-between overflow-hidden relative group">
+                    <div class="z-10">
+                        <h3 class="text-xl font-display font-bold text-slate-900 dark:text-primary mb-2">Core Technologies</h3>
+                        <p class="text-slate-500 text-sm font-mono">Hardware logic & digital frameworks I deploy.</p>
+                    </div>
+                    <div class="absolute bottom-8 left-0 right-0 w-full overflow-hidden">
+                        <div class="flex gap-8 animate-marquee whitespace-nowrap opacity-60">
+                            <span class="text-5xl font-display font-bold text-slate-300 dark:text-slate-800">Arduino UNO • ESP32 • Python • Dart • VS Code • AI Tools • Circuit Design • </span>
+                            <span class="text-5xl font-display font-bold text-slate-300 dark:text-slate-800">Arduino UNO • ESP32 • Python • Dart • VS Code • AI Tools • Circuit Design • </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-card col-span-1 bg-slate-900 dark:bg-dark text-white rounded-3xl p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-4 text-2xl text-primary animate-spin-slow">
+                            <i class="fas fa-satellite-dish"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold mb-1">Based in</h3>
+                        <p class="text-slate-400 font-mono text-sm">Gurugram, Haryana</p>
+                    </div>
+                    <div class="relative z-10 mt-6">
+                        <p class="text-xs text-primary uppercase tracking-widest mb-1 font-mono">Local Time</p>
+                        <p id="local-time" class="text-3xl font-display font-bold text-white tracking-widest">00:00</p>
+                    </div>
+                </div>
+
+                <div class="bento-card col-span-1 bg-white dark:bg-dark border border-slate-200 dark:border-primary/20 rounded-3xl p-8 flex flex-col justify-center gap-6">
+                    <div class="relative z-10">
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 dark:bg-primary/10 text-green-600 dark:text-primary text-xs font-bold font-mono tracking-wide">
+                            <span class="w-2 h-2 rounded-full bg-green-500 dark:bg-primary animate-pulse"></span> Network Active
+                        </span>
+                    </div>
+                    <div class="flex gap-6 text-2xl text-slate-600 dark:text-slate-400 relative z-10">
+                        <a href="https://github.com/Aayush-911" class="hover:text-primary transition-all"><i class="fab fa-github"></i></a>
+                        <a href="https://www.linkedin.com/in/aayush-bhatti-a65801367/" class="hover:text-primary transition-all"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <div class="bento-card col-span-1 md:col-span-2 bg-gradient-to-br from-primary to-secondary text-white rounded-3xl p-8 flex flex-col justify-center relative shadow-neon">
+                    <i class="fas fa-microchip absolute top-8 right-8 text-6xl text-white/20"></i>
+                    <h3 class="text-xl md:text-2xl font-display font-bold leading-relaxed relative z-10 max-w-xl">
+                        "Bridging the physical and digital. True innovation happens when clean logic wires into flawless circuitry."
+                    </h3>
+                    <p class="mt-4 text-white/90 text-sm font-mono relative z-10 font-bold tracking-widest">— Aayushtronics Brand</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 1. Remove Booting Screen immediately when page loads
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 500); // Wait half a second for fade out
+            }
+            updateLocalTime();
+            setInterval(updateLocalTime, 60000); // Update time every minute
+        });
+
+        // 2. Local Time function (Gurugram IST)
+        function updateLocalTime() {
+            const timeElement = document.getElementById('local-time');
+            if (timeElement) {
+                const options = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false };
+                timeElement.textContent = new Intl.DateTimeFormat([], options).format(new Date());
+            }
+        }
+
+        // 3. Dark Mode Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                htmlElement.classList.toggle('dark');
+            });
+        }
+
+        // 4. Mobile Menu
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && closeBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+            });
+            closeBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+            });
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+                });
+            });
+        }
+    </script>
+    <!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- CSS Styles -->
+<style>
+  .card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    justify-content: center;
+    padding: 40px;
+    background-color: #0b0c10;
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .cyber-card {
+    background-color: #1f2833;
+    border: 2px solid #66fcf1;
+    box-shadow: 0 0 10px #66fcf1;
+    /* Added curved borders here */
+    border-radius: 20px; 
+    padding: 25px;
+    color: #c5c6c7;
+    width: 300px;
+    transition: all 0.3s ease;
+    
+    /* Flexbox to push the link to the bottom */
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cyber-card:hover {
+    box-shadow: 0 0 20px #45a29e;
+    border-color: #45a29e;
+    transform: translateY(-5px);
+  }
+
+  .cyber-card h3 {
+    color: #66fcf1;
+    margin-top: 0;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .cyber-card p {
+    font-family: sans-serif; 
+    line-height: 1.5;
+    margin-bottom: 25px;
+  }
+
+  /* New Link Button Styling */
+  .cyber-link {
+    display: inline-block;
+    margin-top: auto; /* Pushes the button to the very bottom of the card */
+    padding: 10px 15px;
+    color: #66fcf1;
+    text-decoration: none;
+    text-transform: uppercase;
+    font-size: 0.9em;
+    font-weight: 700;
+    border: 1px solid #66fcf1;
+    border-radius: 12px; /* Curved button border */
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .cyber-link:hover {
+    background-color: #66fcf1;
+    color: #0b0c10;
+    box-shadow: 0 0 12px #66fcf1;
+  }
+
+        :root {
+            --bg-card: rgba(30, 41, 59, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-glow: #0ea5e9;
+        }
+
+        body {
+            /* Adding a dark background so the glass effect is visible */
+            background-color: #070b14; 
+            font-family: 'Poppins', sans-serif;
+            padding: 40px;
+            margin: 0;
+        }
+
+        /* CARD GRID SYSTEM */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Link Wrapper for Cards */
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            border-radius: 16px;
+            outline: none;
+        }
+
+        /* Base Card Styling */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 25px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        /* Card Shine Effect */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; 
+            left: -100%; 
+            width: 50%; 
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.7s ease;
+        }
+
+        .card-link:hover .card::after {
+            left: 150%;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            margin-top: 0;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* Hover States */
+        .card-link:hover .card {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(14, 165, 233, 0.5);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(14, 165, 233, 0.1);
+        }
+    /* SECTION TITLES STYLING */
+.section-title {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; /* Maximum boldness */
+    font-size: 2.5rem; /* Large and visible */
+    color: #ffffff; /* Crisp white text */
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin: 60px 0 30px 0; /* Breathing room above and below */
+    text-shadow: 0 0 15px rgba(0, 243, 255, 0.6), 0 0 30px rgba(0, 243, 255, 0.2); /* Neon glow effect */
+}
+</style>
+
+
+       <h2 class="section-title">Quick Access</h2>
+            <div class="cards">
+                <a href="#components" class="card-link">
+                    <div class="card">
+                        <h2>🔩 Components</h2>
+                        <p>Explore resistors, capacitors, sensors & more.</p>
+                    </div>
+                </a>
+                <a href="#microcontrollers" class="card-link">
+                    <div class="card">
+                        <h2>🤖 Microcontrollers</h2>
+                        <p>Learn about different control boards and chips.</p>
+                    </div>
+                </a>
+                <a href="#projects" class="card-link">
+                    <div class="card">
+                        <h2>📚 Projects</h2>
+                        <p>Build practical, real-world smart devices.</p>
+                    </div>
+                </a>
+                <a href="#code-library" class="card-link">
+                    <div class="card">
+                        <h2>💻 Code Library</h2>
+                        <p>Arduino & ESP32 sketch examples and APIs.</p>
+                    </div>
+                </a>
+            </div>
+
+            <h2 class="section-title">Popular Boards</h2>
+            <div class="cards">
+                <a href="#board-uno" class="card-link">
+                    <div class="card">
+                        <h2>Arduino UNO</h2>
+                        <p>8-bit AVR Microcontroller</p>
+                    </div>
+                </a>
+                <a href="#board-esp32" class="card-link">
+                    <div class="card">
+                        <h2>ESP32</h2>
+                        <p>Wi-Fi & Bluetooth Dual-Core</p>
+                    </div>
+                </a>
+                <a href="#board-esp8266" class="card-link">
+                    <div class="card">
+                        <h2>ESP8266</h2>
+                        <p>Low-cost Wi-Fi Microchip</p>
+                    </div>
+                </a>
+                <a href="#board-stm32" class="card-link">
+                    <div class="card">
+                        <h2>STM32</h2>
+                        <p>32-bit ARM Cortex-M Series</p>
+                    </div>
+                </a>
+                <a href="#board-nano" class="card-link">
+                    <div class="card">
+                        <h2>Arduino Nano</h2>
+                        <p>Compact Breadboard Friendly</p>
+                    </div>
+                </a>
+                <a href="#board-pico" class="card-link">
+                    <div class="card">
+                        <h2>RP2040</h2>
+                        <p>Raspberry Pi Pico Board</p>
+                    </div>
+                </a>
+            </div>
+
+            <h1 class="section-title">Learning Path</h1>
+            <div class="cards">
+                <a href="#path-electronics" class="card-link">
+                    <div class="card">
+                        <h2>1. Electronics Basics</h2>
+                        <p>Ohm's law, circuits, breadboards</p>
+                    </div>
+                </a>
+                <a href="#path-coding" class="card-link">
+                    <div class="card">
+                        <h2>2. Arduino Coding</h2>
+                        <p>C++ syntax, loops, and pins</p>
+                    </div>
+                </a>
+                <a href="#path-iot" class="card-link">
+                    <div class="card">
+                        <h2>3. ESP32 & IoT</h2>
+                        <p>Connecting sensors to the web</p>
+                    </div>
+                </a>
+                <a href="#path-embedded" class="card-link">
+                    <div class="card">
+                        <h2>4. Embedded Systems</h2>
+                        <p>Advanced architecture & RTOS</p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
